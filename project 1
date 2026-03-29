@@ -1,0 +1,62 @@
+from collections import deque
+
+class PrinterQueue:
+    """
+    A printer queue that processes jobs first-in, first-out,
+    but allows a job to be moved to the front (rush).
+    Also keeps a stack of printed jobs (history).
+    """
+
+    def __init__(self):
+        # Queue for pending jobs (FIFO)
+        self.queue = deque()
+        
+        # Stack for printed jobs (LIFO history)
+        self.history = []
+
+    def add_job(self, filename):
+        """Add a job to the back of the queue."""
+        self.queue.append(filename)
+
+    def rush(self, filename):
+        """Move an existing job to the front of the queue."""
+        if filename in self.queue:
+            self.queue.remove(filename)
+            self.queue.appendleft(filename)
+
+    def print_next(self):
+        """Process and return the next job."""
+        if self.is_empty():
+            return None
+        
+        job = self.queue.popleft()
+        
+        # Push printed job onto stack
+        self.history.append(job)
+        
+        return job
+
+    def is_empty(self):
+        """Return True if there are no pending jobs."""
+        return len(self.queue) == 0
+
+    def pending_jobs(self):
+        """Return a list of all pending jobs in order."""
+        return list(self.queue)
+
+    # --- NEW STACK FEATURES ---
+
+    def last_printed(self):
+        """Return the most recently printed job (top of stack)."""
+        if not self.history:
+            return None
+        return self.history[-1]
+
+    def undo_last_print(self):
+        """Undo last printed job and put it back in front of queue."""
+        if not self.history:
+            return None
+        
+        job = self.history.pop()
+        self.queue.appendleft(job)
+        return job
